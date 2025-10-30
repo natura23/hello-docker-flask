@@ -1,0 +1,31 @@
+name: 🐳 Build and Run Hello Docker
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: hello-docker:latest
+
+      - name: Run container (test)
+        run: |
+          docker run -d -p 5000:5000 hello-docker
+          sleep 5
+          curl -f http://localhost:5000 || (echo "Container failed to start" && exit 1)
